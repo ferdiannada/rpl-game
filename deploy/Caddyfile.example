@@ -1,0 +1,7 @@
+# Contoh konfigurasi Caddy untuk HTTPS otomatis di server VPS.
+# Ganti rpl.domainanda.com dengan domain/subdomain yang mengarah ke IP server.
+
+rpl.domainanda.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}

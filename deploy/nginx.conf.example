@@ -1,0 +1,17 @@
+# Contoh konfigurasi Nginx reverse proxy menuju kontainer aplikasi di port 3000.
+# Tambahkan sertifikat TLS menggunakan: sudo certbot --nginx -d rpl.domainanda.com
+
+server {
+    listen 80;
+    server_name rpl.domainanda.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+}

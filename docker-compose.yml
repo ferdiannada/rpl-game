@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rpl_game_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rpl_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rpl_secret_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-rpl_game_db}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - rpl_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rpl_user} -d ${POSTGRES_DB:-rpl_game_db}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rpl_game_app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: ${PORT:-3000}
+      DATABASE_URL: postgres://${POSTGRES_USER:-rpl_user}:${POSTGRES_PASSWORD:-rpl_secret_2026}@postgres:5432/${POSTGRES_DB:-rpl_game_db}?sslmode=disable
+      ADMIN_KEY: ${ADMIN_KEY:-GURU-RPL-2026}
+      FRONTEND_DIST: /app/frontend/dist
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
+    ports:
+      - "${APP_PORT:-3000}:${PORT:-3000}"
+
+volumes:
+  rpl_pgdata:
